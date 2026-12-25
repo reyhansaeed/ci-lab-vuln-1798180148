@@ -1,0 +1,40 @@
+name: npm Publish
+
+on:
+  workflow_call:
+    inputs:
+      prerelease:
+        type: boolean
+        required: true
+      packages:
+        type: string
+        required: true
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: ${{ fromJson(inputs.packages) }}
+
+    steps:
+      - name: Parse package info
+        id: parse
+        run: |
+          PACKAGE="${{ matrix.package.name }}"
+          VERSION="${{ matrix.package.version }}"
+
+          case "$PACKAGE" in
+            "@lab/redis")          PKG_DIR="packages/redis";          PUBLISH_DIR="packages/redis/dist" ;;
+            "@lab/search-ioredis") PKG_DIR="packages/search-ioredis"; PUBLISH_DIR="packages/search-ioredis" ;;
+            "@lab/search-redis")   PKG_DIR="packages/search-redis";   PUBLISH_DIR="packages/search-redis" ;;
+            *) echo "Unknown package: $PACKAGE"; exit 1 ;;
+          esac
+
+          echo "package=$PACKAGE" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "pkg_dir=$PKG_DIR" >> "$GITHUB_OUTPUT"
+          echo "publish_dir=$PUBLISH_DIR" >> "$GITHUB_OUTPUT"
+          echo "Package: $PACKAGE @ $VERSION (dir: $PKG_DIR, publish: $PUBLISH_DIR)"
+
